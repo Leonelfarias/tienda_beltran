@@ -24,6 +24,7 @@ Sistema web de venta online con catálogo, carrito de compras, panel de administ
 |---|---|
 | Backend | PHP 8, PDO |
 | Base de datos | MySQL / MariaDB |
+| Entorno | Docker y Docker Compose (Apache + PHP 8.3 + MySQL 8) |
 | Frontend | HTML, CSS, JavaScript, Bootstrap 4, jQuery, Chart.js |
 | Librerías | FPDF (PDF), PHPMailer (mails), DataTables, Toastr, SweetAlert2 |
 
@@ -58,6 +59,20 @@ database/        Script SQL con estructura y datos de ejemplo
 Las funciones de seguridad están juntas en [`includes/seguridad.php`](includes/seguridad.php).
 
 ## Cómo ejecutarlo
+
+### Opción 1: con Docker (un solo comando)
+
+Necesitás [Docker Desktop](https://www.docker.com/products/docker-desktop/) abierto.
+
+```bash
+git clone https://github.com/Leonelfarias/tienda_beltran
+cd tienda_beltran
+docker compose up
+```
+
+Abrí `http://localhost:8080`. La primera vez, MySQL crea la base y carga los datos demo solo. Para apagarla: `Ctrl + C`. Para empezar con la base limpia otra vez: `docker compose down -v`.
+
+### Opción 2: con XAMPP
 
 1. Instalá [XAMPP](https://www.apachefriends.org/) (Apache + PHP + MySQL).
 2. Cloná el repositorio dentro de `C:\xampp\htdocs\`:

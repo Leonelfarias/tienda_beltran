@@ -1,4 +1,3 @@
-
 <?php 
 require("templates/head.php"); 
 require("Datos/Conexion.php");
