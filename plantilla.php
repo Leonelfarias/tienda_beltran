@@ -1,60 +1,33 @@
-<?php 
+<?php
+// Exporta a Excel los productos más vendidos. Solo administradores.
+require_once("includes/seguridad.php");
+requerirAdmin();
 
 require_once("Datos/Conexion.php");
 require('Exel.php');
 
-$exportar  = new Exportar();
 $filados = Exportar::exportarConst();
 
-
-    $filename = "Ventas.xls";
-
-
-    header("content-type:application/vnd.ms-excel");
-    header("content-disposition: attachment; filename= $filename ");
-    header("pragma: no-cache");
-    header("expires: 0");
-    //echo $salida;
+header("Content-Type: application/vnd.ms-excel; charset=utf-8");
+header("Content-Disposition: attachment; filename=Ventas.xls");
+header("Pragma: no-cache");
+header("Expires: 0");
 ?>
-
-
-
-<div class="table-responsive">
-
-				
-				<tr class="tablat">
-		<table class="table table-hover table-condensed table-bordered table-fixed" id="iddatatable">
-			<thead>
-		
-					
-				
-
-          		<th>Nombre</th>
-          		<th>Cantidad</th>
-          		<th>Recaudado<th>
-								    
-					<th>--</th>
-				</tr>
-			</thead>
-			<tbody >
-				
-					
-			<?php
-					foreach ($filados as $pr) { ?>
-					<tr>
-             
-            		<td><?php echo $pr["nombre"]; ?></td>
-             		<td><?php echo $pr["cantidad"]; ?></td>
-              		<td><?php echo $pr["recaudado"]; ?></td>
-          			</tr>
-								
-							</td>
-						</tr> 
-					<?php 
-						}
-				?>
-
-        </tbody>
-		</table>
-	</div>
-</section>
+<table border="1">
+	<thead>
+		<tr>
+			<th>Nombre</th>
+			<th>Cantidad</th>
+			<th>Recaudado</th>
+		</tr>
+	</thead>
+	<tbody>
+		<?php foreach ($filados as $pr) { ?>
+			<tr>
+				<td><?php echo e($pr["nombre"]); ?></td>
+				<td><?php echo (int) $pr["cantidad"]; ?></td>
+				<td><?php echo e($pr["recaudado"]); ?></td>
+			</tr>
+		<?php } ?>
+	</tbody>
+</table>

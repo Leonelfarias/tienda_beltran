@@ -1,8 +1,6 @@
 <?php
- if (session_status() !== PHP_SESSION_ACTIVE) {
-    session_start();
- }
-use PDF as GlobalPDF;
+require_once("includes/seguridad.php");
+requerirLogin();
 
 require_once("Datos/Conexion.php");
 require('fpdf/fpdf.php');
@@ -33,10 +31,15 @@ class PDF extends FPDF
     
 
 }
-$factura = new FacturaPDF();
+// Un cliente solo puede ver sus propias facturas; el administrador puede ver cualquiera.
+$id_compra = esAdmin() && isset($_GET['id']) ? (int) $_GET['id'] : (int) ($_SESSION['id_compra'] ?? 0);
+$fila = FacturaPDF::Exportar_PDF($id_compra, esAdmin() ? null : $_SESSION['log']['id_usuario']);
+
+if (empty($fila)) {
+    redirigir('index.php', 'No se encontró la factura.');
+}
 
 $pdf = new PDF();
-$fila = FacturaPDF::Exportar_PDF();
 
 
 $pdf->AddPage();

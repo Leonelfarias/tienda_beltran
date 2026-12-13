@@ -19,21 +19,22 @@ class UsuarioDao extends Conexion{
         self::$con=null;
     }
 
-    public static function registrar($usuario)
+    public static function registrar($usuario, $token = null)
     {
         
-        $query="insert into usuarios(usuario,password,nombre,correo,last_session,id_estado,id_tipo)
-        values(:usuario,:password,:nombre,:correo,null,:id_estado,:id_tipo)";
+        $query="insert into usuarios(usuario,password,nombre,correo,last_session,id_estado,id_tipo,token)
+        values(:usuario,:password,:nombre,:correo,null,:id_estado,:id_tipo,:token)";
 
         self::getConnection();
         $resultado=self::$con->prepare($query);
 
         $resultado->bindValue(":usuario",$usuario->getUsuario());
         $resultado->bindValue(":password",$usuario->getPassword());
-        $resultado->bindValue(":nombre",$usuario->getUsuario());
+        $resultado->bindValue(":nombre",$usuario->getNombre());
         $resultado->bindValue(":correo",$usuario->getCorreo());
         $resultado->bindValue(":id_estado",$usuario->getId_estado());
         $resultado->bindValue(":id_tipo",$usuario->getId_tipo());
+        $resultado->bindValue(":token",$token);
 
         $resultado->execute();
         
@@ -160,27 +161,38 @@ class UsuarioDao extends Conexion{
 
    
 
-    public static function Activar($id_usuario)
+    /**
+     * Activa la cuenta solo si el token del mail coincide con el guardado.
+     * Después borra el token para que el link no sirva dos veces.
+     */
+    public static function Activar($id_usuario, $token)
     {
-        $query="Update usuarios set id_estado=1 where id_usuario=:id_usuario";
+        $query="select token from usuarios where id_usuario=:id_usuario and id_estado=2";
 
         self::getConnection();
 
         $resultado=self::$con->prepare($query);
-
         $resultado->bindValue(":id_usuario",$id_usuario->getId_usuario());
-      
+        $resultado->execute();
+        $guardado=$resultado->fetchColumn();
 
-        if ($resultado->execute())
+        if (!$guardado || !hash_equals($guardado, (string) $token))
         {
-            return $msg="Cuenta Activada";
-        }else{
-            return $msg="Cuenta bloqueada";
+            return false;
         }
 
-       
+        $actualiza=self::$con->prepare("update usuarios set id_estado=1, token=null where id_usuario=:id_usuario");
+        $actualiza->bindValue(":id_usuario",$id_usuario->getId_usuario());
+        return $actualiza->execute();
+    }
 
-      
+    public static function usuarioExiste($nombreUsuario)
+    {
+        self::getConnection();
+        $resultado=self::$con->prepare("select 1 from usuarios where usuario=:usuario");
+        $resultado->bindValue(":usuario",$nombreUsuario);
+        $resultado->execute();
+        return (bool) $resultado->fetchColumn();
     }
 
     public static function cambiar_pass($usu)

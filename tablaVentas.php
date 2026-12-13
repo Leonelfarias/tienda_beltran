@@ -1,45 +1,18 @@
 <?php
-require("fpdf/fpdf.php");
-require("templates/head.php");
-require("templates/header.php"); ?>
+// Reporte de ventas: solo administradores.
+require_once("includes/seguridad.php");
+requerirAdmin();
 
-<?php require_once("Controladores/CompraControlador.php");
+require_once("Controladores/CompraControlador.php");
 require_once("Controladores/ProductoControlador.php");
 
+$fila = CompraControlador::mostrar_compras();
+$filados = ProductoControlador::prod_mas_vendidos();
+$i = 1;
 
-$fila=CompraControlador::mostrar_compras();
-
-$filados=ProductoControlador::prod_mas_vendidos();
-        $i = 1;
+require("templates/head.php");
+require("templates/header.php");
 ?>
-<?php	if(isset($_POST["borrar"])){ 
-
-$flag = true;
-$id = $_POST['id'];
-
-if($flag)
-	{
-		 CompraControlador::eliminar_comp($id); ?>
-		 
-		 <script text=javascript>
-		 Swal.fire(
-		  'SE HA BORRADO LA COMPRA',
-		  'SE HA BORRADO LA COMPRA DEFINITIVAMENTE',
-		  'success'
-		) 
-		</script>
-	<?php }else{ ?>
-		<script text=javascript>
-		Swal.fire(
-		 'NO SE PUDO BORRAR LA COMPRA',
-		 'NO SE PUDO BORRAR LA COMPRA DEFINITIVAMENTE',
-		 'success'
-	   ) 
-	   </script>
-	<?php }
-} ?>
-
-<?php  if(isset($_SESSION["log"])){ ?>
 
 <section class="productosabm tabla container">
   
@@ -65,22 +38,22 @@ if($flag)
 				<th>Ranking</th>
 				<th>Nombre</th>
 				<th>Cantidad</th>
-				<th>Recaudado<th>
+				<th>Recaudado</th>
 			</thead>
 			<tfoot>
 				<th>Ranking</th>
 				<th>Nombre</th>
 				<th>Cantidad</th>
-				<th>Recaudado<th>
+				<th>Recaudado</th>
 			</tfoot>
 			<tbody > <?php 
 			foreach ($filados as $pr) { ?>
 				
 				<tr>
 					<td><?php echo $i;?></td>
-					<td><?php echo $pr["nombre"]; ?></td>
-					<td><?php echo $pr["cantidad"]; ?></td>
-					<td><?php echo $pr["recaudado"]; ?></td>
+					<td><?php echo e($pr["nombre"]); ?></td>
+					<td><?php echo (int) $pr["cantidad"]; ?></td>
+					<td>$ <?php echo number_format((float) $pr["recaudado"], 2, ',', '.'); ?></td>
 				</tr>
 				<?php $i++;
 				}
@@ -126,8 +99,8 @@ if($flag)
 			<?php
 					foreach ($fila as $p) { ?>
 						<tr>
-							<td><?php echo $p["id_compra"] ?></td>
-							<td><?php echo $p["nombre"] ?></td>
+							<td><?php echo (int) $p["id_compra"] ?></td>
+							<td><?php echo e($p["nombre"]) ?></td>
 							<td><?php
 
 							$fecha_estandar = $p["fecha"];
@@ -137,22 +110,9 @@ if($flag)
 							echo $fecha_argentino; ?>
 
 							</td>
-							<td><?php echo $p["monto"] ?></td>
+							<td>$ <?php echo number_format((float) $p["monto"], 2, ',', '.') ?></td>
 												
-							<!-- <td>
-														
-							    
-								<?php if ($_SESSION["log"]['id_tipo'] == '1'){ ?>
-								<form method="POST" action="tablaVentas.php" name="formBorrarVenta" class="formBorrarVenta">
-									<button class="btn btn-danger" type="submit" >
-										<i class="fa fa-trash"></i>
-									</button> 
-									<input type="hidden" name="borrar" value="borrar">
-									<input type="hidden" name="id" value="<?php echo $p['id_compra']; ?>">
-								</form>
-								<?php } ?>
-								
-							</td> -->
+							
 						</tr> 
 					<?php 
 						}
@@ -163,10 +123,6 @@ if($flag)
 	</div>
 	
 </section>
-<?php } else { 
-	$_SESSION["message"]="Usted no esta logueado"; ?>
-<script> location.href = 'index.php'</script>
-<?php } ?>
 
 
 <script>
@@ -203,36 +159,14 @@ window.addEventListener("click",function(event) {
 });
 </script>
 
-<script>
-$('.formBorrarVenta').submit(function(e)
-{
-e.preventDefault();
 
-Swal.fire({
-title: 'DESEA BORRAR LA COMPRA?',
-text: "SE BORRARA LA COMPRA ELEGIDA",
-icon: 'warning',
-showCancelButton: true,
-confirmButtonColor: '#3085d6',
-cancelButtonColor: '#d33',
-confirmButtonText: 'CONFIRMAR'
-}).then((result) => {
-if (result.isConfirmed) {
-	 this.submit();
-	
-}
-})
-
-})
-</script>
 
 <script>
-  // Datos de ejemplo para el gráfico
+  // Datos reales: los productos más vendidos (los arma PHP desde la base de datos)
   const datos = {
-    labels: ['Abrigos', 'Pantalones', 'Remeras', 'Botines'],
+    labels: <?php echo json_encode(array_column($filados, 'nombre')); ?>,
     datasets: [{
-      data: [30, 40, 10, 20],
-      backgroundColor: ['red', 'blue', 'green', 'orange'],
+      data: <?php echo json_encode(array_map('intval', array_column($filados, 'cantidad'))); ?>,
     }],
   };
 
