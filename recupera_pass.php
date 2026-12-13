@@ -12,21 +12,16 @@ require ("templates/header.php");
           <div class="card-body text-center">
           <div class="card-text">
 
-            <?php if (isset($error) && !empty($error)): ?>
-             <script>
-              toastr.error('<?php echo $error ?>', 'Error en el alta de usuario');
-             </script>  
-            <?php endif; ?>
+            <div class="alert alert-warning">Esta función todavía no está disponible. Si te olvidaste la contraseña, escribinos.</div>
             	 
 				 <?php require("flash_message.php"); ?>
 			
-			<?php //echo UsuarioControlador::resultBlock($errors); ?>
-			<form action="" method="POST" enctype="multipart/form-data"> <?php //el enctype me sirve para insertar fotos ?>
+			<form action="" method="POST" onsubmit="return false;">
 							
 							<div class="form-group">
 						
 								<div class="col-md-9">
-									<input type="email" class="form-control" name="email" placeholder="Email" value="<?php if(isset($email)) echo $email; ?>" required>
+									<input type="email" class="form-control" name="email" placeholder="Email" aria-label="Email" required disabled>
 								</div>
 							</div>
 							
@@ -34,7 +29,7 @@ require ("templates/header.php");
 							
 							<div class="form-group">                                      
 								<div class="col-md-offset-3 col-md-9">
-									<button id="btn-signup" name="Guardar" type="submit" class="btn btn-success"><i class="icon-hand-right"></i>Recuperar</button> 
+									<button id="btn-signup" name="Guardar" type="submit" class="btn btn-success" disabled><i class="icon-hand-right"></i>Recuperar</button> 
 								</div>
 							</div>
 			

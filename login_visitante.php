@@ -1,87 +1,60 @@
-
-
 <?php
+require_once("includes/seguridad.php");
+require_once("Controladores/UsuarioControlador.php");
+require_once("PHPMailer-master/enviar_mail.php");
 
+$errors = [];
+$nombre = $usuario = $email = '';
 
-require ("templates/head.php");
-require ("templates/header.php");
-require("Controladores/UsuarioControlador.php");
-require("PHPMailer-master/enviar_mail.php");
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+	verificarCsrf();
 
-$errors=array();
-$error=false;
+	$nombre = trim($_POST["nombre"] ?? '');
+	$usuario = trim($_POST["usuario"] ?? '');
+	$password = $_POST["password"] ?? '';
+	$con_password = $_POST["con_password"] ?? '';
+	$email = trim($_POST["email"] ?? '');
 
+	if (UsuarioControlador::isNull($nombre, $usuario, $password, $con_password, $email)) {
+		$errors[] = "Completá todos los campos.";
+	}
+	if (!UsuarioControlador::isEmail($email)) {
+		$errors[] = "El mail no es válido.";
+	}
+	if (strlen($password) < 8) {
+		$errors[] = "La contraseña tiene que tener al menos 8 caracteres.";
+	}
+	if (!UsuarioControlador::validaPassword($password, $con_password)) {
+		$errors[] = "Las contraseñas no coinciden.";
+	}
+	if (UsuarioControlador::Usuario_Existe($usuario)) {
+		$errors[] = "Ese nombre de usuario ya está en uso.";
+	}
+	if (UsuarioControlador::Email_Existe($email)) {
+		$errors[] = "El mail ya está registrado con otro usuario.";
+	}
 
-if (isset($_POST['Guardar'])){
+	if (count($errors) === 0) {
+		$token = UsuarioControlador::generateToken();
+		// Estado 2 = pendiente de activación; tipo 2 = cliente.
+		$registro = (int) UsuarioControlador::Insertar($usuario, password_hash($password, PASSWORD_DEFAULT), $nombre, $email, 2, 2, $token);
 
-$nombre = $_POST["nombre"];
-$usuario = $_POST["usuario"];
-$password = $_POST["password"];
-$con_password=$_POST["con_password"];
-$email=$_POST["email"];
-$id_estado=2;
-$tipo_usuario=2;
-$pass_hash=password_hash($password, PASSWORD_DEFAULT);
+		if ($registro > 0) {
+			$url = BASE_URL . '/activar.php?id=' . $registro . '&token=' . $token;
+			$cuerpo = "Hola " . e($nombre) . ":<br><br>Para terminar el registro hacé click en el siguiente link: <a href='" . e($url) . "'>Activar cuenta</a>";
 
-//$token=generateToken();
-
-			if(UsuarioControlador::isNull($usuario,$pass_hash,$nombre,$email,$id_estado,$tipo_usuario))
-			{
-				$errors[] = "campos Vacios";
-				$error = "completo todos los campos";
+			if (enviar($email, $cuerpo)) {
+				redirigir('login.php', 'Te mandamos un mail a ' . $email . ' para activar tu cuenta.');
 			}
-			if(!UsuarioControlador::isEmail($email)){
-				$errors[]="Mail Invalido";
-				$error = "mail invalido";
-			}
-			if(!UsuarioControlador::validaPassword($password,$con_password))
-			{
-				$errors[]= "Verifique que las Contraseñas Coincidan";
-				$error= "Verifique que las Contraseñas Coincidan";
-			}
-			if(UsuarioControlador::Email_Existe($email))
-			{
-				$errors[]= "El email Ya se encuentra registrado con otro usuario";
-				$error= "El email Ya se encuentra registrado con otro usuario";
-			}
-			if(count($errors)==0){
-			$registro = UsuarioControlador::Insertar($usuario,$pass_hash,$nombre,$email,$id_estado,$tipo_usuario);
-			$_SESSION["message"]='Usuario Registrado Correctamente';
-			echo "<script>toastr.(success'Usuario Registrado Correctamente');</script>";
-			$int_cast=(int)$registro;
-			if($int_cast > 0)
-			{
-				
-				$url=BASE_URL.'/activar.php?id='.$registro;
-			
-				//$asunto='Activar Cuenta  - Sistema de Ropa';
-				$cuerpo="Estimado $nombre: <br><br> Para continuar con el proceso de registro
-				es indispensable hacer click en el siguiente link <a href='$url'>Activar Cuenta</a>";
-				echo "<Script>Alert(Registrado usuario)</Script>";
-				if(enviar($email,$cuerpo))
-				{
-					
-					$_SESSION["message"] ="Para terminar con el proceso de registro siga las siguientes instrucciones enviadas al correo $email";"<br><a href='login.php'>Iniciar Sesion</a>";
-					//exit;
-			
-			
-			      }
+			redirigir('login.php', 'La cuenta se creó, pero no se pudo enviar el mail de activación. Revisá MAIL_USER y MAIL_PASS en config.php.');
 		}
-
-			
-
-			
-		
-
-
-			}else{
-				$errors[]= "Error al registrarse ";
-			}
+		$errors[] = "Error al registrarse. Probá de nuevo.";
+	}
 }
 
+require("templates/head.php");
+require("templates/header.php");
 ?>
-
-
 
 <section class="listadop container">
 
@@ -95,51 +68,47 @@ $pass_hash=password_hash($password, PASSWORD_DEFAULT);
           <div class="card-body text-center">
           <div class="card-text">
 
-            <?php if (isset($error) && !empty($error)): ?>
-             <script>
-              toastr.error('<?php echo $error ?>', 'Error en el alta de usuario');
-             </script>  
-            <?php endif; ?>
             	 
 				 <?php require("flash_message.php"); ?>
 			
-			<?php echo UsuarioControlador::resultBlock($errors); ?>
-			<form action="" method="POST" enctype="multipart/form-data"> <?php //el enctype me sirve para insertar fotos ?>
+			<?php UsuarioControlador::resultBlock($errors); ?>
+			<form action="" method="POST">
+				<?php echo campoCsrf(); ?>
               
      
 							
 							<div class="form-group">
 								
 								<div class="col-md-12">
-									<input type="text" class="form-control" name="nombre" placeholder="Nombre" value="<?php if(isset($nombre)) echo $nombre; ?>" required >
+									<input type="text" class="form-control" name="nombre" placeholder="Nombre" value="<?php echo e($nombre); ?>" aria-label="Nombre" required >
 								</div>
 							</div>
 							
 							<div class="form-group">
 								
 								<div class="col-md-12">
-									<input type="text" class="form-control" name="usuario" placeholder="Usuario" value="<?php if(isset($usuario)) echo $usuario; ?>" required>
+									<input type="text" class="form-control" name="usuario" placeholder="Usuario" value="<?php echo e($usuario); ?>" aria-label="Usuario" required>
 								</div>
 							</div>
 							
 							<div class="form-group">
 							
 								<div class="col-md-12">
-									<input type="password" class="form-control" name="password" placeholder="Password" required>
+									<input type="password" class="form-control" name="password" placeholder="Contraseña (mínimo 8 caracteres)" minlength="8" autocomplete="new-password" aria-label="Contraseña" required>
 								</div>
 							</div>
 							
 							<div class="form-group">
 								
 								<div class="col-md-12">
-									<input type="password" class="form-control" name="con_password" placeholder="Confirmar Password" required>
+									<input type="password" class="form-control" name="con_password" placeholder="Confirmar contraseña" minlength="8" autocomplete="new-password" aria-label="Confirmar contraseña" required>
 								</div>
 							</div>
 							
 							<div class="form-group">
 						
 								<div class="col-md-12">
-									<input type="email" class="form-control" name="email" placeholder="Email" value="<?php if(isset($email)) echo $email; ?>" required>
+									<input type="email" class="form-control" name="email" placeholder="Email" value="<?php echo e($email); ?>" aria-label="Email" required>
 								</div>
 							</div>
 							

@@ -34,8 +34,8 @@ class UsuarioControlador{
 	}
     public static function generateToken()
 	{
-		$gen = md5(uniqid(mt_rand(), false));	
-		return $gen;
+		// random_bytes es criptográficamente seguro (md5 + mt_rand no lo es).
+		return bin2hex(random_bytes(32));
 	}
 	
 
@@ -56,7 +56,7 @@ class UsuarioControlador{
 			<ul>";
 			foreach($errors as $error)
 			{
-				echo "<li>".$error."</li>";
+				echo "<li>".htmlspecialchars($error, ENT_QUOTES, 'UTF-8')."</li>";
 			}
 			echo "</ul>";
 			echo "</div>";
@@ -66,7 +66,7 @@ class UsuarioControlador{
 
 
 
-    public static function Insertar($usuario,$password,$nombre,$correo,$id_estado,$id_tipo)
+    public static function Insertar($usuario,$password,$nombre,$correo,$id_estado,$id_tipo,$token = null)
     {
         $obj_usuario=new Usuarios();
 
@@ -77,7 +77,7 @@ class UsuarioControlador{
         $obj_usuario->setId_estado($id_estado);
         $obj_usuario->setId_tipo($id_tipo);
 
-     return   UsuarioDao::registrar($obj_usuario);
+     return   UsuarioDao::registrar($obj_usuario, $token);
 
 
 
@@ -127,13 +127,18 @@ class UsuarioControlador{
 
     }
 
-    public static function activar($id_usuario)
+    public static function activar($id_usuario, $token)
     {
         $obj_usuario=new Usuarios();
         $obj_usuario->setId_usuario($id_usuario);
 
-        return UsuarioDao::Activar($obj_usuario);
+        return UsuarioDao::Activar($obj_usuario, $token);
 
+    }
+
+    public static function Usuario_Existe($usuario)
+    {
+        return UsuarioDao::usuarioExiste($usuario);
     }
 
 

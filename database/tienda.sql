@@ -308,6 +308,7 @@ CREATE TABLE IF NOT EXISTS `usuarios` (
   `last_session` datetime DEFAULT NULL,
   `id_estado` int DEFAULT NULL,
   `id_tipo` int DEFAULT NULL,
+  `token` varchar(64) DEFAULT NULL,
   PRIMARY KEY (`id_usuario`),
   KEY `id_tipo` (`id_tipo`),
   KEY `estados_usuariosFK` (`id_estado`)

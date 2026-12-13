@@ -135,37 +135,21 @@ public static function InhabilitarProducto($id_producto)
       $query="SELECT p.id_producto, p.nombre,p.precio,p.stock,p.descripcion,p.talle,p.imagen, p.estado ,m.nombre as Marca,c.nombre as Categoria FROM 
       productos p inner join marcas m on p.id_marca=m.id_marca inner join categorias c on p.id_categoria=c.id_categoria";
 
-      if (! empty($ids)) {
-        $query .= " where p.id_producto in (" . implode(',', $ids) . ")";
-      }
+      // Los ids se convierten a número y van como parámetros (?), nunca pegados al SQL.
+      $ids = array_values(array_map('intval', $ids));
 
-      $query .= ";";
+      if (! empty($ids)) {
+        $marcadores = implode(',', array_fill(0, count($ids), '?'));
+        $query .= " where p.id_producto in (" . $marcadores . ")";
+      }
 
       self::getConnection();
 
       $resultado=self::$con->prepare($query);
 
-      $resultado->execute();
+      $resultado->execute($ids);
 
-      $filas=$resultado->fetchAll();
-
-      return $filas;
-
-      $producto=new Productos();
-
-    $producto->setId_producto($filas["id_producto"]);
-    $producto->setId_marca($filas["id_marca"]);
-    $producto->setId_categoria($filas["id_categoria"]);
-    $producto->setNombre($filas["nombre"]);
-    $producto->setPrecio($filas["precio"]);
-    $producto->setDescripcion($filas["descripcion"]);
-    $producto->setTalle($filas["talle"]);
-    $producto->setStock($filas["stock"]);
-    $producto->setImagen($filas["imagen"]);
-    $producto->setestado($filas["estado"]);
-
-    return $producto;
-
+      return $resultado->fetchAll();
   }
 
   public static function productos_mas_vendidos()
@@ -198,6 +182,10 @@ public static function InhabilitarProducto($id_producto)
       $resultado->execute();
 
       $filas= $resultado->fetch();
+
+      if (!$filas) {
+        return null; // no existe un producto con ese id
+      }
 
       $prod=new Productos();
 

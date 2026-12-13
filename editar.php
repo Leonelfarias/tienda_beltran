@@ -1,209 +1,100 @@
-<?php 
-require("templates/head.php");
-require("templates/header.php");
-require("validar_imagen.php");
+<?php
+// Formulario de edición de un producto. Solo administradores.
+require_once("includes/seguridad.php");
+requerirAdmin();
+verificarCsrf();
 
 require_once("Controladores/ProductoControlador.php");
 require_once("Controladores/CategoriaControlador.php");
-$fila1=CategoriaControlador::mostrar();
-$fila2=CategoriaControlador::mostrar_marca();
 
-if(!isset($_POST['id'])){
+$prod = ProductoControlador::get_prod_id((int) ($_POST['id'] ?? 0));
+if ($prod === null) {
+	redirigir('abm.php', 'No existe el producto seleccionado.');
+}
 
-    $_SESSION["message"]="No existe producto seleccionado"; 
-                 
-                 //header("location:login.php"); ?>
-                 <script text=javascript> location.href = 'index.php';</script>
+$fila1 = CategoriaControlador::mostrar();
+$fila2 = CategoriaControlador::mostrar_marca();
 
-<?php  }else{
+// get_prod_id() trae el NOMBRE de la categoría y de la marca: se usa para dejar elegida la opción actual.
+$categoriaActual = $prod->getId_categoria();
+$marcaActual = $prod->getId_marca();
 
-$id = $_POST['id'];
-
-//$id_cast=(int)$id;
-
-
-$prod=ProductoControlador::get_prod_id($id);
-
-    if(isset($_POST['submit']))
-    {   
-        $id=$_POST["id"];
-        $marca = $_POST["Marca"];
-        $categoria = $_POST["Categoria"];
-        $nombre = $_POST["Nombre"];
-        $precio = $_POST["Precio"];
-        $descripcion = $_POST["Descripcion"];
-        $stock = $_POST["Stock"];
-        $imagen=  $_FILES['Imagen']['name'];
-        
-
-
-      //$prod_Ed=  ProductoControlador::editar_prod($id,$marca,$categoria,$nombre,$precio,$descripcion,$stock,$imagen);
-
-        //$_SESSION["message"]="Datos Modificados Correctamente";
-
-        
-
-    }
-
-
+require("templates/head.php");
+require("templates/header.php");
 ?>
 <section class="listadop container">
-                <div class="card">
-                        <div class="card-header">Editar producto</div>
-                        <div class="card-body text-center">
-                                <div class="card-text">
+	<div class="card">
+		<div class="card-header">Editar producto</div>
+		<div class="card-body">
+			<div class="row">
+				<div class="col-md-6 mx-auto">
 
-  <?php if (isset($error) && !empty($error)): ?>
-  <script>
-  toastr.error('<?php echo $error ?>', 'Error al editar producto');
-  </script>  
-  <?php endif; ?> 
+					<form action="abm.php" method="POST" enctype="multipart/form-data">
+						<?php echo campoCsrf(); ?>
+						<input type="hidden" name="accion" value="2">
+						<input type="hidden" name="id" value="<?php echo (int) $prod->getId_producto(); ?>">
 
-             <div class= "row">
-             <div class= "col-md-4 mx-auto"> <?php //alinea automaticamente ?>
-             <div class="card card-body">
+						<div class="form-group">
+							<label for="Nombre">Nombre del producto</label>
+							<input type="text" name="Nombre" id="Nombre" class="form-control" required value="<?php echo e($prod->getNombre()); ?>" autofocus>
+						</div>
 
-  <form action="abm.php" method="POST" enctype="multipart/form-data" > <?php //envio como parametro el ID y lo envio a traves del metodo POST ?>
-				
+						<div class="form-group">
+							<label for="Precio">Precio</label>
+							<input type="number" min="1" step="0.01" name="Precio" id="Precio" class="form-control" required value="<?php echo e($prod->getPrecio()); ?>">
+						</div>
 
-  <div class="form-group">
-		
+						<div class="form-group">
+							<label for="Stock">Stock</label>
+							<input type="number" min="0" name="Stock" id="Stock" class="form-control" required value="<?php echo (int) $prod->getStock(); ?>">
+						</div>
 
-				<div class="form-group">
-				<label for="Name">Nombre de producto:</label>
+						<div class="form-group">
+							<label for="Categoria">Categoría</label>
+							<select class="custom-select" id="Categoria" name="Categoria">
+								<?php foreach ($fila1 as $valores) { ?>
+									<option value="<?php echo (int) $valores['id_categoria']; ?>" <?php echo $valores['nombre'] === $categoriaActual ? 'selected' : ''; ?>>
+										<?php echo e($valores['nombre']); ?>
+									</option>
+								<?php } ?>
+							</select>
+						</div>
+
+						<div class="form-group">
+							<label for="Marca">Marca</label>
+							<select class="custom-select" id="Marca" name="Marca">
+								<?php foreach ($fila2 as $valores) { ?>
+									<option value="<?php echo (int) $valores['id_marca']; ?>" <?php echo $valores['nombre'] === $marcaActual ? 'selected' : ''; ?>>
+										<?php echo e($valores['nombre']); ?>
+									</option>
+								<?php } ?>
+							</select>
+						</div>
+
+						<div class="form-group">
+							<label for="Imagen">Imagen nueva (opcional, si no elegís ninguna queda la actual)</label>
+							<input type="file" name="Imagen" id="Imagen" accept="image/jpeg,image/png,image/gif,image/webp" class="form-control">
+							<img src="imagenes/<?php echo e($prod->getImagen()); ?>" alt="Imagen actual" width="200" class="mt-2">
+						</div>
+
+						<div class="form-group">
+							<label for="Talle">Talle</label>
+							<input type="text" name="Talle" id="Talle" class="form-control" required value="<?php echo e($prod->getTalle()); ?>">
+						</div>
+
+						<div class="form-group">
+							<label for="Descripcion">Descripción</label>
+							<input type="text" name="Descripcion" id="Descripcion" class="form-control" required value="<?php echo e($prod->getDescripcion()); ?>">
+						</div>
+
+						<button type="submit" class="btn btn-success"><i class="fa fa-save"></i> Guardar</button>
+						<a href="abm.php" class="btn btn-primary"><i class="fa fa-reply"></i> Volver</a>
+					</form>
+
 				</div>
-                         
-				<div class="form-group">
-				<input type="text" name="Nombre" id="Nombre" class="form-control" required value="<?php echo $prod->getNombre(); ?>" autofocus> 
-                
-			    </div>
-			   
-                <br>
-
-                <div class="form-group">
-				<label for="Precio">Precio de producto:</label>
-				 </div>
-                
-				<div class="form-group">
-				<input type="number" min="1" name="Precio" id="Precio" class="form-control" required value="<?php echo $prod->getPrecio();?>">
-             
-			    </div>
-			   
-                <br>
-                <div class="form-group">
-				<label for="Precio">Stock:</label>
-				 </div>
-                
-				<div class="form-group">
-				<input type="number" min="1" name="Stock" id="Stock" class="form-control" required value="<?php echo $prod->getStock();?>">
-            
-			    </div>
-			   
-                <br>
-
-				<div class="form-group">
-				<label for="Categoria">Categoria de producto:</label>
-				</div>
-			   
-
-                <div class="form-group">
-                 <div class="input-group mb-3">
-                <div class="input-group-prepend">
-                  <label class="input-group-text" for="inputGroupSelect01">Categorias</label>
-                </div>
-                  <select class="custom-select" id="Categoria" name= "Categoria">
-                 
-                   <?php foreach($fila1 as $valores){?>
-                   <option value="<?php echo $valores['id_categoria']; ?>"><?php echo $valores['nombre']; ?></option> 
-                
-                 <?php }?>
-
-                 </select>
-                </div>
-				</div>
-                
-                <br>
-
-                <div class="form-group">
-                 <div class="input-group mb-3">
-                <div class="input-group-prepend">
-                  <label class="input-group-text" for="inputGroupSelect01">Marca</label>
-                </div>
-                  <select class="custom-select" id="Marca" name= "Marca">
-          
-                    
-                
-                    <?php foreach($fila2 as $valores1){?>
-                    <option value="<?php echo $valores1['id_marca']; ?>"><?php echo $valores1['nombre']; ?></option> 
-                 
-                  <?php }?>
-                 
-                  </select>
-                </div>
-				</div>
-                
-                <br>
-			   
-			    <div class="form-group">
-				<label for="Imagen">Imagen:</label>
-				</div>
-			    
-
-			    <div class="form-group">
-				
-                <input type="file" name="Imagen" id="Imagen" class="form-control" required value="imagenes/<?php echo $prod->getImagen();?>">
-				</div>
-                
-                <br>
-				
-				<div class="form-group">
-                
-                     <img src="imagenes/<?php echo $prod->getImagen(); ?>" width="200px">
-                  
-				
-				</div>
-                
-                <br>
-
-                <div class="form-group">
-				<label for="Descripcion">Talle:</label>
-				 </div>
-
-				<div class="form-group">
-				<input type="text" name="Talle" id="Talle" class="form-control" required value="<?php echo $prod->getTalle(); ?>">
-			    </div>
-			   
-                <br>
-                <div class="form-group">
-				<label for="Descripcion">Descripcion de producto:</label>
-				 </div>
-
-				<div class="form-group">
-				<input type="text" name="Descripcion" id="Descripcion" class="form-control" required value="<?php echo $prod->getDescripcion(); ?>">
-			    </div>
-			   
-                <br>
-
-                <input type="hidden" name="accion" value="2">
-                <input type="hidden" name="id" value="<?php echo $prod->getId_producto(); ?>">   
-
-				<div class="form-group">
-					
-			   <button type="submit" class="btn btn-success"><i class="fa fa-save"></i> Guardar</button>
-
-		        <a href="abm.php" class="btn btn-primary"><i class="fa fa-reply"></i> Volver</a>
-					
-				</div> 
-				
-	    </form>
+			</div>
 		</div>
-                                <!-- card text -->
-                        </div>
-                        <!-- text center -->
-                </div>
-                <!-- card -->
-                </section>
-       
- <?php } ?>
+	</div>
+</section>
 
 <?php require("templates/footer.php") ?>

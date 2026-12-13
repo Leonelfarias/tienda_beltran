@@ -52,7 +52,7 @@ $filas=CategoriaControlador::mostrar();
             
     foreach($filas as $valores){ ?>
           
-                  <a class="dropdown-item" href="listado_productos.php?id=<?php echo $valores['id_categoria']; ?>"><?php echo $valores['nombre']; ?></a> 
+                  <a class="dropdown-item" href="listado_productos.php?id=<?php echo (int) $valores['id_categoria']; ?>"><?php echo e($valores['nombre']); ?></a> 
                  
                       <?php   }  ?> 
 
@@ -68,7 +68,7 @@ $filas=CategoriaControlador::mostrar();
       <?php  
                    foreach($filas as $valores){ ?>
           
-                      <a class="dropdown-item" href="listado_productos.php?id=<?php echo $valores['id_categoria']; ?>"><?php echo $valores['nombre']; ?></a> 
+                      <a class="dropdown-item" href="listado_productos.php?id=<?php echo (int) $valores['id_categoria']; ?>"><?php echo e($valores['nombre']); ?></a> 
                  
                       <?php   }  //while */?>
 
@@ -94,7 +94,7 @@ $filas=CategoriaControlador::mostrar();
 
 	    
 
-	  <?php if($_SESSION["log"]["id_tipo"] == '1'){ ?>
+	  <?php if (esAdmin()) { ?>
 
          <?php if (basename($_SERVER['PHP_SELF']) == "abm.php") { ?>
           <li class="nav-item-active">
@@ -126,7 +126,7 @@ $filas=CategoriaControlador::mostrar();
 <a class="nav-link" href="logout.php"><i class="fa fa-user-circle"></i> Logout<span class="sr-only">(current)</span></a>
 </li>
 
-<li><span class="nav-link"><i class="fa fa-user"></i> Bienvenido <?php echo $_SESSION["log"]["usuario"]; ?> </span>
+<li><span class="nav-link"><i class="fa fa-user"></i> Bienvenido <?php echo e($_SESSION["log"]["usuario"]); ?> </span>
 </li>
 
 	<?php	}//log ?> 
