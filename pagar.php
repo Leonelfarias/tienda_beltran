@@ -77,7 +77,7 @@ if(isset($_POST)){
 
 
     
-    window.open('http://localhost/Repositorio/ExportaPDF.php', '_blank');
+    window.open('ExportaPDF.php', '_blank');
   }
 })
    

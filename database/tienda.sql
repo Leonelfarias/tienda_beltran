@@ -240,8 +240,8 @@ CREATE TABLE IF NOT EXISTS `productos` (
 INSERT INTO `productos` (`id_producto`, `id_marca`, `id_categoria`, `nombre`, `precio`, `descripcion`, `talle`, `stock`, `imagen`, `estado`) VALUES
 (11, 1, 1, 'Campera de Boca', '5600', 'Campera Deportiva', 'XXL', 390, 'abrigo5.jpg', b'1'),
 (12, 1, 1, 'Camiseta de Boca', '3500', 'Camiseta Alternativa de Boca Juniors', 'M', 284, '2a394368-623x800.jpg', b'1'),
-(13, 1, 1, 'a', '4567', 'asdadasd', 'xll', 290, 'A.jpg', b'1'),
-(14, 1, 1, 'producto1', '1000', 'producto1', 'xl', 999, 'wp2149358.jpg', b'1');
+(13, 1, 3, 'Camiseta de River', '4567', 'Camiseta alternativa de River Plate', 'L', 290, 'A.jpg', b'1'),
+(14, 1, 1, 'Campera de River', '6200', 'Campera de abrigo con capucha', 'XL', 120, 'abrigo4.jpg', b'1');
 
 -- --------------------------------------------------------
 
@@ -302,7 +302,7 @@ DROP TABLE IF EXISTS `usuarios`;
 CREATE TABLE IF NOT EXISTS `usuarios` (
   `id_usuario` int NOT NULL AUTO_INCREMENT,
   `usuario` varchar(30) NOT NULL,
-  `password` varchar(130) DEFAULT NULL,
+  `password` varchar(255) DEFAULT NULL,
   `nombre` varchar(100) DEFAULT NULL,
   `correo` varchar(80) DEFAULT NULL,
   `last_session` datetime DEFAULT NULL,
@@ -318,9 +318,8 @@ CREATE TABLE IF NOT EXISTS `usuarios` (
 --
 
 INSERT INTO `usuarios` (`id_usuario`, `usuario`, `password`, `nombre`, `correo`, `last_session`, `id_estado`, `id_tipo`) VALUES
-(110, 'Angus', '7110eda4d09e062aa5e4a390b0a572ac0d2c0220', 'Angus', 'cyberdyne710@gmail.com', '2022-10-09 17:22:50', 1, 1),
-(113, 'leonelguns', '7110eda4d09e062aa5e4a390b0a572ac0d2c0220', 'leonelguns', 'fariasrodrigoleonel@gmail.com', NULL, 2, 2),
-(119, 'guns1', '7110eda4d09e062aa5e4a390b0a572ac0d2c0220', 'guns1', 'leitoguns@gmail.com', NULL, 2, 2);
+(110, 'admin', '$2y$10$xTdYScJwBIqDn4IYVeB4S.DKTt.crzCS3gCSBR/p93VBrvoziQueG', 'Administrador Demo', 'admin@demo.com', NULL, 1, 1),
+(111, 'cliente', '$2y$10$xTdYScJwBIqDn4IYVeB4S.DKTt.crzCS3gCSBR/p93VBrvoziQueG', 'Cliente Demo', 'cliente@demo.com', NULL, 1, 2);
 
 --
 -- Restricciones para tablas volcadas
@@ -351,7 +350,6 @@ ALTER TABLE `pagos`
 ALTER TABLE `productos`
   ADD CONSTRAINT `productos_ibfk_1` FOREIGN KEY (`id_marca`) REFERENCES `marcas` (`id_marca`),
   ADD CONSTRAINT `productos_ibfk_2` FOREIGN KEY (`id_categoria`) REFERENCES `categorias` (`id_categoria`);
-tiendatiendatiendatienda
 --
 -- Filtros para la tabla `producto_imagenes`
 --

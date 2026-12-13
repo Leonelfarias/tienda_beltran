@@ -48,48 +48,53 @@ class UsuarioDao extends Conexion{
 
     public static function Login($usuario)
     {
-        $query="select id_usuario,password,usuario,nombre,correo,id_tipo,id_estado from usuarios where usuario=:usuario and password=:password";
+        $query="select id_usuario,password from usuarios where usuario=:usuario";
 
         self::getConnection();
 
         $resultado=self::$con->prepare($query);
-
         $resultado->bindValue(":usuario",$usuario->getUsuario());
-        $resultado->bindValue(":password",$usuario->getPassword());
-
         $resultado->execute();
 
-        if($resultado->rowCount()>0 )
+        $filas=$resultado->fetch();
+        if(!$filas)
         {
+            return false;
+        }
 
-            $filas=$resultado->fetch();
-            if($filas['usuario']==$usuario->getUsuario() && $filas['password']==$usuario->getPassword())
-            {
-                return true;
+        $guardada=$filas['password'];
+        $ingresada=$usuario->getPassword();
 
-            }
+        // Contraseñas guardadas con password_hash (bcrypt)
+        if(password_verify($ingresada,$guardada))
+        {
+            return true;
+        }
 
+        // Compatibilidad con contraseñas viejas en sha1: si coincide, se actualiza a password_hash
+        if(strlen($guardada)==40 && hash_equals($guardada, sha1($ingresada)))
+        {
+            $actualiza=self::$con->prepare("update usuarios set password=:password where id_usuario=:id");
+            $actualiza->bindValue(":password",password_hash($ingresada,PASSWORD_DEFAULT));
+            $actualiza->bindValue(":id",$filas['id_usuario']);
+            $actualiza->execute();
+            return true;
         }
 
         return false;
-
-
-
-
     }
 
 
 
     public static function get_Usuario($usuario)
     {
-        $query="select * from usuarios where usuario=:usuario and password=:password";
+        $query="select * from usuarios where usuario=:usuario";
 
         self::getConnection();
 
         $resultado=self::$con->prepare($query);
 
         $resultado->bindValue(":usuario",$usuario->getUsuario());
-        $resultado->bindValue(":password",$usuario->getPassword());
 
         $resultado->execute();
 

@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../config_carga.php';
 
 
 
@@ -20,9 +21,9 @@ require 'src/SMTP.php';
  $mail->Host = "smtp.gmail.com";
  $mail->Port = 587; // or 465
  $mail->IsHTML(true);
- $mail->Username = "practicaprofesional38@gmail.com";
- $mail->Password = "wcvlhegsusoodzgg";
- $mail->SetFrom("practicaprofesional38@gmail.com");
+ $mail->Username = MAIL_USER;
+ $mail->Password = MAIL_PASS;
+ $mail->SetFrom(MAIL_USER);
  $mail->Subject = 'Activar Cuenta  - Sistema de Ropa';
  $mail->Body = $cuerpo;
  $mail->AddAddress($email);

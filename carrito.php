@@ -1,7 +1,7 @@
 <?php
 
 require("funcion_arraycolumn.php");
-require __DIR__ . './Datos/ProductosDao.php';
+require __DIR__ . '/Datos/ProductosDao.php';
 session_start();
 $mensaje = "";
 

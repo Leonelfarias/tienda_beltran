@@ -11,19 +11,18 @@ if (isset($_POST['accion'])) {
     $usuario=$_POST['user'];
     $password=$_POST['pass'];
 
-    $pass_hash=sha1($password);
 
         
 
-        if(UsuarioControlador::isNullLogin($usuario,$pass_hash))
+        if(UsuarioControlador::isNullLogin($usuario,$password))
         {
             $_SESSION["message"]="Por Favor Verifique que los Campos esten completo";
         }else{
 
-       if( UsuarioControlador::login($usuario,$pass_hash))
+       if( UsuarioControlador::login($usuario,$password))
        {
            
-            $user=UsuarioControlador::get_usuario($usuario,$pass_hash);
+            $user=UsuarioControlador::get_usuario($usuario,$password);
 
             $_SESSION['log']=array(
             "id_usuario"=>$user->getId_usuario(),

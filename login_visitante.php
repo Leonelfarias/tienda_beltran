@@ -21,7 +21,7 @@ $con_password=$_POST["con_password"];
 $email=$_POST["email"];
 $id_estado=2;
 $tipo_usuario=2;
-$pass_hash=sha1($password);
+$pass_hash=password_hash($password, PASSWORD_DEFAULT);
 
 //$token=generateToken();
 
@@ -52,7 +52,7 @@ $pass_hash=sha1($password);
 			if($int_cast > 0)
 			{
 				
-				$url='http://localhost/Repositorio/activar.php?id='.$registro;
+				$url=BASE_URL.'/activar.php?id='.$registro;
 			
 				//$asunto='Activar Cuenta  - Sistema de Ropa';
 				$cuerpo="Estimado $nombre: <br><br> Para continuar con el proceso de registro
