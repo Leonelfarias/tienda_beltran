@@ -1,0 +1,6 @@
+.git
+config.php
+docs
+*.md
+Dockerfile
+docker-compose.yml

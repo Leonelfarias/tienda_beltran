@@ -1,0 +1,35 @@
+# Levanta la tienda completa con: docker compose up
+# Tienda: http://localhost:8080
+services:
+  app:
+    build: .
+    ports:
+      - "8080:80"
+    environment:
+      DB_HOST: db
+      DB_NAME: tienda
+      DB_USER: tienda
+      DB_PASS: tienda
+      BASE_URL: http://localhost:8080
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: tienda
+      MYSQL_USER: tienda
+      MYSQL_PASSWORD: tienda
+      MYSQL_ROOT_PASSWORD: root
+    volumes:
+      # La primera vez, MySQL importa solo el script con las tablas y los datos demo
+      - ./database:/docker-entrypoint-initdb.d
+      - datos:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-ptienda", "-utienda"]
+      interval: 5s
+      retries: 20
+
+volumes:
+  datos:
